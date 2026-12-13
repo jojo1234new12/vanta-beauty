@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="28" y1="0" x2="572" y2="800" gradientUnits="userSpaceOnUse"><stop stop-color="#E4E8D9"/><stop offset="1" stop-color="#C7D3BE"/></linearGradient>
+    <linearGradient id="bottle" x1="225" y1="287" x2="389" y2="617" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFDF5" stop-opacity=".87"/><stop offset=".5" stop-color="#DDE5CF" stop-opacity=".86"/><stop offset="1" stop-color="#9CAB86"/></linearGradient>
+    <linearGradient id="juice" x1="230" y1="450" x2="390" y2="610" gradientUnits="userSpaceOnUse"><stop stop-color="#E5C982" stop-opacity=".65"/><stop offset="1" stop-color="#B18B47" stop-opacity=".75"/></linearGradient>
+    <filter id="shadow" x="155" y="552" width="290" height="120" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h600v800H0z"/>
+  <circle cx="506" cy="165" r="123" fill="#fff" fill-opacity=".23"/>
+  <path d="M95 595c33-63 85-91 132-77 0 61-42 105-132 77Z" fill="#829276" fill-opacity=".5"/>
+  <path d="M96 595c42-30 79-52 119-70" stroke="#F6F4E8" stroke-opacity=".74" stroke-width="3"/>
+  <ellipse cx="300" cy="627" fill="#45553D" fill-opacity=".22" rx="119" ry="23" filter="url(#shadow)"/>
+  <rect x="273" y="196" width="54" height="82" rx="8" fill="#B9A47B"/>
+  <rect x="260" y="168" width="80" height="39" rx="7" fill="#244C3B"/>
+  <rect x="249" y="268" width="102" height="48" rx="9" fill="#D8C9AA"/>
+  <rect x="194" y="300" width="212" height="312" rx="42" fill="url(#bottle)" stroke="#fff" stroke-opacity=".85" stroke-width="8"/>
+  <path d="M207 475h186v94c0 17-14 31-31 31H238c-17 0-31-14-31-31v-94Z" fill="url(#juice)"/>
+  <path d="M222 333c0-11 9-20 20-20" stroke="#fff" stroke-opacity=".84" stroke-width="9" stroke-linecap="round"/>
+  <rect x="225" y="373" width="150" height="115" rx="8" fill="#F6F1E5" fill-opacity=".92"/>
+  <text x="300" y="411" fill="#244C3B" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="3">SOLSTICE</text>
+  <path d="M274 432h52" stroke="#B9955D" stroke-width="2"/>
+  <text x="300" y="454" fill="#65715C" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" letter-spacing="2">EAU DE PARFUM</text>
+  <text x="300" y="473" fill="#65715C" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" letter-spacing="2">BOTANICAL NO. 04</text>
+  <circle cx="449" cy="313" r="35" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>
+  <path d="M449 293c-13 16-18 23-18 31a18 18 0 0 0 36 0c0-8-5-15-18-31Z" fill="#fff" fill-opacity=".35"/>
+</svg>

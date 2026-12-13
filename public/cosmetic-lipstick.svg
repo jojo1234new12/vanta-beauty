@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="80" y1="0" x2="550" y2="800" gradientUnits="userSpaceOnUse"><stop stop-color="#F6E2DD"/><stop offset="1" stop-color="#E9C9C2"/></linearGradient>
+    <linearGradient id="case" x1="215" y1="350" x2="370" y2="680" gradientUnits="userSpaceOnUse"><stop stop-color="#36302F"/><stop offset=".48" stop-color="#171817"/><stop offset=".72" stop-color="#4C4140"/><stop offset="1" stop-color="#181817"/></linearGradient>
+    <linearGradient id="lip" x1="260" y1="183" x2="344" y2="368" gradientUnits="userSpaceOnUse"><stop stop-color="#D9897E"/><stop offset="1" stop-color="#9E414F"/></linearGradient>
+    <filter id="shadow" x="150" y="490" width="330" height="200" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="19"/></filter>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h600v800H0z"/>
+  <circle cx="97" cy="150" r="100" fill="#fff" fill-opacity=".25"/>
+  <circle cx="487" cy="654" r="145" fill="#F9F0EA" fill-opacity=".42"/>
+  <ellipse cx="306" cy="610" fill="#713E43" fill-opacity=".2" rx="120" ry="28" filter="url(#shadow)"/>
+  <path d="M249 233c0-16 13-29 29-29h47c16 0 29 13 29 29v34H249v-34Z" fill="url(#lip)"/>
+  <path d="m249 233 20-74c3-11 13-18 24-18h12c10 0 20 7 23 17l26 75H249Z" fill="url(#lip)"/>
+  <path d="M270 159c4-11 13-18 24-18h12c10 0 20 7 23 17l8 24h-73l6-23Z" fill="#E5A59A"/>
+  <path d="M249 267h105v74H249z" fill="#B99584"/>
+  <path d="M225 335h153v286c0 20-16 36-36 36h-81c-20 0-36-16-36-36V335Z" fill="url(#case)"/>
+  <path d="M225 355h153v44H225z" fill="#C5A890"/>
+  <path d="M249 433v171" stroke="#fff" stroke-opacity=".23" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="301" cy="510" r="22" stroke="#D8C1AC" stroke-opacity=".75" stroke-width="2"/>
+  <path d="m301 493 4 12 12 5-12 4-4 13-4-13-12-4 12-5 4-12Z" fill="#D8C1AC"/>
+  <text x="301" y="579" fill="#F4E9DD" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" letter-spacing="2">PETAL KISS</text>
+  <path d="M411 297c10-20 27-27 43-19-4 20-20 30-43 19Z" fill="#B86F68" fill-opacity=".58"/>
+  <path d="M411 297c15-5 27-10 39-19" stroke="#fff" stroke-opacity=".75" stroke-width="2"/>
+</svg>

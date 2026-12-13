@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="50" y1="0" x2="560" y2="800" gradientUnits="userSpaceOnUse"><stop stop-color="#E9E5EF"/><stop offset="1" stop-color="#CBC6D9"/></linearGradient>
+    <linearGradient id="tube" x1="218" y1="320" x2="369" y2="663" gradientUnits="userSpaceOnUse"><stop stop-color="#4E464E"/><stop offset=".45" stop-color="#19191D"/><stop offset=".75" stop-color="#5F5361"/><stop offset="1" stop-color="#211F24"/></linearGradient>
+    <filter id="shadow" x="135" y="533" width="335" height="152" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="20"/></filter>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h600v800H0z"/>
+  <circle cx="111" cy="160" r="123" fill="#fff" fill-opacity=".26"/>
+  <circle cx="508" cy="648" r="156" fill="#F6F1F8" fill-opacity=".34"/>
+  <ellipse cx="301" cy="602" fill="#403848" fill-opacity=".22" rx="130" ry="24" filter="url(#shadow)"/>
+  <g transform="rotate(-9 300 422)">
+    <rect x="218" y="300" width="164" height="331" rx="51" fill="url(#tube)"/>
+    <path d="M237 340v229" stroke="#fff" stroke-opacity=".2" stroke-width="9" stroke-linecap="round"/>
+    <rect x="218" y="300" width="164" height="74" rx="39" fill="#756579"/>
+    <path d="M218 339h164" stroke="#B8A8BD" stroke-opacity=".65" stroke-width="2"/>
+    <text x="300" y="442" fill="#F2EAF4" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="3">LASH MUSE</text>
+    <text x="300" y="465" fill="#D7CADB" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" letter-spacing="2">LENGTHENING</text>
+    <path d="M276 496h48" stroke="#B5A3BA" stroke-width="2"/>
+    <text x="300" y="519" fill="#D7CADB" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" letter-spacing="2">MASCARA</text>
+  </g>
+  <g transform="rotate(18 435 342)">
+    <rect x="424" y="201" width="22" height="115" rx="11" fill="#29262C"/>
+    <path d="M435 308v55" stroke="#29262C" stroke-width="5" stroke-linecap="round"/>
+    <path d="M428 340c-17-9-18-27-13-39m20 39c17-9 18-27 13-39m-20 52c-12-2-19-9-22-20m22 20c12-2 19-9 22-20" stroke="#39313C" stroke-width="3" stroke-linecap="round"/>
+    <path d="m435 170 12 32h-24l12-32Z" fill="#29262C"/>
+  </g>
+  <path d="M107 294c13-21 32-25 49-13-4 20-22 29-49 13Z" fill="#81728D" fill-opacity=".5"/>
+  <path d="M107 294c15-4 31-10 45-18" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>
+  <path d="m465 517 4 11 11 4-11 4-4 11-4-11-11-4 11-4 4-11Z" fill="#fff" fill-opacity=".72"/>
+</svg>
