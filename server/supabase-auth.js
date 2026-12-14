@@ -430,7 +430,7 @@ export function createSupabaseAuthHandler({ supabaseUrl, serviceRoleKey, fetchIm
         })
         return
       }
-      console.error('Vercel authentication request failed:', error)
+      console.error('Supabase authentication request failed:', error)
       sendJson(response, 500, { error: 'Something went wrong. Please try again.' })
     }
   }

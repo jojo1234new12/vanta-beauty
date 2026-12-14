@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "npm run start",
     "start": "node server/index.js --production",
-    "test:auth": "node --test server/auth.test.js server/supabase-auth.test.js"
+    "test:auth": "node --test server/auth.test.js server/supabase-auth.test.js server/netlify-auth.test.js"
   },
   "engines": {
     "node": ">=22.13.0"

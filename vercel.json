@@ -1,7 +1,0 @@
-{
-  "rewrites": [
-    { "source": "/profile", "destination": "/index.html" },
-    { "source": "/skincare", "destination": "/index.html" },
-    { "source": "/makeup", "destination": "/index.html" }
-  ]
-}
