@@ -49,11 +49,11 @@ function createResponseAdapter() {
   }
 }
 
-export function createNetlifyAuthHandler({
-  supabaseUrl,
-  serviceRoleKey,
-  createAuthHandler = createSupabaseAuthHandler,
-} = {}) {
+export function createNetlifyAuthHandler(environment = {}) {
+  const supabaseUrl = environment.SUPABASE_URL ?? environment.supabaseUrl
+  const serviceRoleKey = environment.SUPABASE_SERVICE_ROLE_KEY ?? environment.serviceRoleKey
+  const createAuthHandler = environment.createAuthHandler ?? createSupabaseAuthHandler
+
   if (!supabaseUrl || !serviceRoleKey) {
     return async () => misconfiguredResponse
   }

@@ -13,6 +13,23 @@ test('returns an explicit configuration error when Supabase environment variable
   })
 })
 
+test('reads Supabase credentials from Netlify environment variable names', () => {
+  let configuration
+  createNetlifyAuthHandler({
+    SUPABASE_URL: 'https://example.supabase.co',
+    SUPABASE_SERVICE_ROLE_KEY: 'test-service-role-key',
+    createAuthHandler: (options) => {
+      configuration = options
+      return async () => {}
+    },
+  })
+
+  assert.deepEqual(configuration, {
+    supabaseUrl: 'https://example.supabase.co',
+    serviceRoleKey: 'test-service-role-key',
+  })
+})
+
 test('adapts Netlify function requests and preserves binary responses', async () => {
   let receivedRequest
   const handler = createNetlifyAuthHandler({
