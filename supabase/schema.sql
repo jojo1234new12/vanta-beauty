@@ -20,6 +20,10 @@ CREATE INDEX IF NOT EXISTS sessions_expiry ON public.sessions(expires_at);
 ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.sessions ENABLE ROW LEVEL SECURITY;
 
+GRANT USAGE ON SCHEMA public TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.users, public.sessions TO service_role;
+GRANT USAGE, SELECT ON SEQUENCE public.users_id_seq TO service_role;
+
 INSERT INTO storage.buckets (
   id,
   name,
