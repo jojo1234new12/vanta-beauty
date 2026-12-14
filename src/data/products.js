@@ -9,6 +9,7 @@ export const products = [
     price: 34,
     optionLabel: 'Size',
     options: ['30 ml', '50 ml'],
+    optionPrices: { '30 ml': 34, '50 ml': 44 },
     image: '/cosmetic-serum-photo.png',
     tag: 'BESTSELLER',
     accent: 'lime',
@@ -20,6 +21,7 @@ export const products = [
     price: 24,
     optionLabel: 'Shade',
     options: ['Rose', 'Coral', 'Cocoa'],
+    optionPrices: { Rose: 24, Coral: 24, Cocoa: 24 },
     image: '/cosmetic-lipstick-photo.png',
     tag: 'NEW',
     accent: 'coral',
@@ -31,6 +33,7 @@ export const products = [
     price: 68,
     optionLabel: 'Size',
     options: ['30 ml', '50 ml'],
+    optionPrices: { '30 ml': 68, '50 ml': 78 },
     image: '/cosmetic-perfume-photo.png',
     tag: 'LIMITED',
     accent: 'lime',
@@ -42,6 +45,7 @@ export const products = [
     price: 42,
     optionLabel: 'Palette',
     options: ['Warm', 'Cool'],
+    optionPrices: { Warm: 42, Cool: 42 },
     image: '/cosmetic-palette-photo.png',
     tag: 'EXCLUSIVE',
     accent: 'coral',
@@ -53,6 +57,7 @@ export const products = [
     price: 22,
     optionLabel: 'Shade',
     options: ['Black', 'Brown'],
+    optionPrices: { Black: 22, Brown: 22 },
     image: '/cosmetic-mascara-photo.png',
     tag: 'JUST IN',
     accent: 'lime',
@@ -64,11 +69,20 @@ export const products = [
     price: 38,
     optionLabel: 'Size',
     options: ['50 ml', '100 ml'],
+    optionPrices: { '50 ml': 38, '100 ml': 48 },
     image: '/cosmetic-cream-photo.png',
     tag: 'ESSENTIAL',
     accent: 'coral',
   },
 ]
+
+export function getProductPrice(product, option) {
+  const price = product.optionPrices[option]
+  if (typeof price !== 'number') {
+    throw new Error(`Missing price for ${product.name} option "${option}"`)
+  }
+  return price
+}
 
 export const heroProduct = {
   id: 'hero-serum',

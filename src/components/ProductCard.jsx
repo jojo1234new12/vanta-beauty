@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from 'framer-motion'
 import { useCart } from '../context/CartContext'
+import { getProductPrice } from '../data/products'
 import { FashionImage } from './FashionImage'
 
 /**
@@ -13,6 +14,7 @@ export default function ProductCard({ product }) {
   const reduce = useReducedMotion()
   const [option, setOption] = useState(product.options[0])
   const [added, setAdded] = useState(false)
+  const selectedPrice = getProductPrice(product, option)
 
   // Tilt motion values
   const mx = useMotionValue(0.5)
@@ -107,7 +109,7 @@ export default function ProductCard({ product }) {
 
         {/* Price + Add button */}
         <div className="flex items-center justify-between pt-2 border-t border-[#E7EBE6]">
-          <span className="font-display font-bold text-lg text-paper">${product.price}</span>
+          <span className="font-display font-bold text-lg text-paper">${selectedPrice}</span>
           <motion.button
             className={`px-5 py-2 text-sm font-semibold rounded-full transition-all ${
               added

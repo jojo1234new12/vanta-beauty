@@ -13,8 +13,10 @@ import {
   normalizeEmail,
   publicUser,
   validateRegistrationInput,
+  validateProfileName,
   verifyPassword,
 } from './auth.js'
+import { OrderInputError, prepareOrder } from './orders.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const sessionCookieName = 'vanta_session'
@@ -51,6 +53,17 @@ function createDatabase(dataDirectory) {
       expires_at INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires_at);
+    CREATE TABLE IF NOT EXISTS orders (
+      id INTEGER PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      customer_name TEXT NOT NULL,
+      phone TEXT NOT NULL,
+      address TEXT NOT NULL,
+      items_json TEXT NOT NULL,
+      subtotal INTEGER NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS orders_user_created ON orders(user_id, created_at);
   `)
   const userColumns = new Set(database.prepare('PRAGMA table_info(users)').all().map((column) => column.name))
   if (!userColumns.has('avatar_data')) database.exec('ALTER TABLE users ADD COLUMN avatar_data BLOB')
@@ -238,6 +251,84 @@ function createAuthHandler(database, secureCookies, dummyPasswordHash) {
         return
       }
       sendJson(response, 200, { user })
+      return
+    }
+
+    if (request.method === 'PATCH' && pathname === '/api/auth/profile') {
+      const user = getCurrentUser(request)
+      if (!user) {
+        sendJson(response, 401, { error: 'Please sign in to update your profile.' })
+        return
+      }
+
+      const body = await readJson(request)
+      const name = validateProfileName(body.name)
+      if (!name) {
+        throw new HttpError(400, 'Enter a name between 1 and 100 characters.', {
+          name: 'Enter a name between 1 and 100 characters.',
+        })
+      }
+
+      database.prepare('UPDATE users SET name = ? WHERE id = ?').run(name, user.id)
+      sendJson(response, 200, { user: { ...user, name } })
+      return
+    }
+
+    if (request.method === 'GET' && ['/api/orders', '/api/auth/orders'].includes(pathname)) {
+      const user = getCurrentUser(request)
+      if (!user) {
+        sendJson(response, 401, { error: 'Please sign in to view your orders.' })
+        return
+      }
+
+      const rows = database.prepare(`
+        SELECT id, items_json, subtotal, created_at
+        FROM orders
+        WHERE user_id = ?
+        ORDER BY created_at ASC, id ASC
+      `).all(user.id)
+      sendJson(response, 200, {
+        orders: rows.map((row) => ({
+          id: Number(row.id),
+          items: JSON.parse(row.items_json),
+          subtotal: Number(row.subtotal),
+          createdAt: row.created_at,
+        })),
+      })
+      return
+    }
+
+    if (request.method === 'POST' && pathname === '/api/orders') {
+      const user = getCurrentUser(request)
+      if (!user) {
+        sendJson(response, 401, { error: 'Please sign in before placing an order.' })
+        return
+      }
+
+      const body = await readJson(request)
+      let order
+      try {
+        order = prepareOrder(body, user)
+      } catch (error) {
+        if (error instanceof OrderInputError) throw new HttpError(400, error.message)
+        throw error
+      }
+
+      const result = database.prepare(`
+        INSERT INTO orders (user_id, customer_name, phone, address, items_json, subtotal, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+      `).run(
+        user.id,
+        order.customerName,
+        order.phone,
+        order.address,
+        JSON.stringify(order.items),
+        order.subtotal,
+        order.createdAt,
+      )
+      sendJson(response, 201, {
+        order: { id: Number(result.lastInsertRowid), ...order },
+      })
       return
     }
 

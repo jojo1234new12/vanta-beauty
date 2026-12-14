@@ -6,8 +6,10 @@ import {
   normalizeEmail,
   publicUser,
   validateRegistrationInput,
+  validateProfileName,
   verifyPassword,
 } from './auth.js'
+import { OrderInputError, prepareOrder } from './orders.js'
 
 const sessionCookieName = 'vanta_session'
 const sessionLifetimeMs = 7 * 24 * 60 * 60 * 1000
@@ -352,6 +354,90 @@ export function createSupabaseAuthHandler({ supabaseUrl, serviceRoleKey, fetchIm
           return
         }
         sendJson(response, 200, { user: publicUser(user) })
+        return
+      }
+
+      if (request.method === 'PATCH' && pathname === '/api/auth/profile') {
+        const user = await getCurrentUser(request)
+        if (!user) {
+          sendJson(response, 401, { error: 'Please sign in to update your profile.' })
+          return
+        }
+
+        const body = await readJson(request)
+        const name = validateProfileName(body.name)
+        if (!name) {
+          throw new HttpError(400, 'Enter a name between 1 and 100 characters.', {
+            name: 'Enter a name between 1 and 100 characters.',
+          })
+        }
+
+        const rows = await restRequest('users', {
+          method: 'PATCH',
+          query: { id: `eq.${user.id}` },
+          body: { name },
+        })
+        if (!rows[0]) throw new HttpError(404, 'Your profile could not be found.')
+        sendJson(response, 200, { user: publicUser(rows[0]) })
+        return
+      }
+
+      if (request.method === 'GET' && ['/api/orders', '/api/auth/orders'].includes(pathname)) {
+        const user = await getCurrentUser(request)
+        if (!user) {
+          sendJson(response, 401, { error: 'Please sign in to view your orders.' })
+          return
+        }
+
+        const rows = await restRequest('orders', {
+          query: {
+            select: 'id,items,subtotal,created_at',
+            user_id: `eq.${user.id}`,
+            order: 'created_at.asc,id.asc',
+          },
+        })
+        sendJson(response, 200, {
+          orders: rows.map((row) => ({
+            id: row.id,
+            items: row.items,
+            subtotal: Number(row.subtotal),
+            createdAt: row.created_at,
+          })),
+        })
+        return
+      }
+
+      if (request.method === 'POST' && ['/api/orders', '/api/auth/orders'].includes(pathname)) {
+        const user = await getCurrentUser(request)
+        if (!user) {
+          sendJson(response, 401, { error: 'Please sign in before placing an order.' })
+          return
+        }
+
+        const body = await readJson(request)
+        let order
+        try {
+          order = prepareOrder(body, user)
+        } catch (error) {
+          if (error instanceof OrderInputError) throw new HttpError(400, error.message)
+          throw error
+        }
+
+        const rows = await restRequest('orders', {
+          method: 'POST',
+          body: {
+            user_id: user.id,
+            customer_name: order.customerName,
+            phone: order.phone,
+            shipping_address: order.address,
+            items: order.items,
+            subtotal: order.subtotal,
+            created_at: order.createdAt,
+          },
+        })
+        sendJson(response, 201, {
+          order: { id: rows[0].id, ...order, createdAt: rows[0].created_at },
+        })
         return
       }
 

@@ -8,12 +8,17 @@ export function normalizeEmail(email) {
   return typeof email === 'string' ? email.trim().toLowerCase() : ''
 }
 
-export function validateRegistrationInput(name, email, password) {
+export function validateProfileName(name) {
   const cleanName = typeof name === 'string' ? name.trim() : ''
+  return cleanName.length >= 1 && cleanName.length <= 100 ? cleanName : null
+}
+
+export function validateRegistrationInput(name, email, password) {
+  const cleanName = validateProfileName(name)
   const cleanEmail = normalizeEmail(email)
   const errors = {}
 
-  if (cleanName.length < 1 || cleanName.length > 100) {
+  if (!cleanName) {
     errors.name = 'Enter a name between 1 and 100 characters.'
   }
   if (
@@ -26,7 +31,7 @@ export function validateRegistrationInput(name, email, password) {
     errors.password = 'Password must be between 8 and 128 characters.'
   }
 
-  return { errors, name: cleanName, email: cleanEmail }
+  return { errors, name: cleanName || '', email: cleanEmail }
 }
 
 export async function hashPassword(password) {

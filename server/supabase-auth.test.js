@@ -89,6 +89,123 @@ test('loads a profile through the persistent session store without exposing the 
   })
 })
 
+test('updates an authenticated profile name in Supabase', async () => {
+  const token = createSessionToken()
+  let updatedName
+  const handler = createSupabaseAuthHandler({
+    supabaseUrl: 'https://example.supabase.co',
+    serviceRoleKey: 'test-service-role-key',
+    fetchImpl: makeSessionFetch({
+      token,
+      fetchImpl: async (input, options = {}) => {
+        const url = new URL(input)
+        if (url.pathname === '/rest/v1/users' && options.method === 'PATCH') {
+          updatedName = JSON.parse(options.body).name
+          return jsonResponse(200, [{ ...userRow, name: updatedName }])
+        }
+        return jsonResponse(500, { message: 'Unexpected Supabase request.' })
+      },
+    }),
+  })
+  const response = makeResponse()
+  await handler(makeRequest('PATCH', '/api/auth/profile', {
+    cookie: `vanta_session=${token}`,
+    'content-type': 'application/json',
+  }, Buffer.from(JSON.stringify({ name: '  Updated Customer  ' }))), response)
+
+  assert.equal(response.statusCode, 200)
+  assert.equal(updatedName, 'Updated Customer')
+  assert.equal(JSON.parse(response.body).user.name, 'Updated Customer')
+
+  const invalidResponse = makeResponse()
+  await handler(makeRequest('PATCH', '/api/auth/profile', {
+    cookie: `vanta_session=${token}`,
+    'content-type': 'application/json',
+  }, Buffer.from(JSON.stringify({ name: ' ' }))), invalidResponse)
+  assert.equal(invalidResponse.statusCode, 400)
+})
+
+test('stores authenticated orders with server-calculated prices in Supabase', async () => {
+  const token = createSessionToken()
+  let insertedOrder
+  const handler = createSupabaseAuthHandler({
+    supabaseUrl: 'https://example.supabase.co',
+    serviceRoleKey: 'test-service-role-key',
+    fetchImpl: makeSessionFetch({
+      token,
+      fetchImpl: async (input, options = {}) => {
+        const url = new URL(input)
+        if (url.pathname === '/rest/v1/orders' && options.method === 'POST') {
+          insertedOrder = JSON.parse(options.body)
+          return jsonResponse(201, [{
+            id: 12,
+            created_at: '2026-01-02T00:00:00.000Z',
+          }])
+        }
+        return jsonResponse(500, { message: 'Unexpected Supabase request.' })
+      },
+    }),
+  })
+  const response = makeResponse()
+  await handler(makeRequest('POST', '/api/auth/orders', {
+    cookie: `vanta_session=${token}`,
+    'content-type': 'application/json',
+  }, Buffer.from(JSON.stringify({
+    phone: '+923001234567',
+    address: 'House 12, Main Road, Lahore',
+    items: [{ id: 'serum-01', option: '50 ml', qty: 2, price: 1 }],
+  }))), response)
+
+  assert.equal(response.statusCode, 201)
+  assert.equal(insertedOrder.user_id, userRow.id)
+  assert.equal(insertedOrder.phone, '+923001234567')
+  assert.equal(insertedOrder.shipping_address, 'House 12, Main Road, Lahore')
+  assert.equal(insertedOrder.items[0].price, 44)
+  assert.equal(insertedOrder.subtotal, 88)
+  assert.equal(JSON.parse(response.body).order.id, 12)
+})
+
+test('lists only the signed-in user orders from Supabase', async () => {
+  const token = createSessionToken()
+  let orderQuery
+  const orderRow = {
+    id: 12,
+    items: [{ id: 'serum-01', name: 'Glow Serum', option: '50 ml', qty: 2, price: 44 }],
+    subtotal: 88,
+    created_at: '2026-01-02T00:00:00.000Z',
+  }
+  const handler = createSupabaseAuthHandler({
+    supabaseUrl: 'https://example.supabase.co',
+    serviceRoleKey: 'test-service-role-key',
+    fetchImpl: makeSessionFetch({
+      token,
+      fetchImpl: async (input, options = {}) => {
+        const url = new URL(input)
+        if (url.pathname === '/rest/v1/orders') {
+          orderQuery = url.searchParams
+          return jsonResponse(200, [orderRow])
+        }
+        return jsonResponse(500, { message: 'Unexpected Supabase request.' })
+      },
+    }),
+  })
+  const response = makeResponse()
+  await handler(makeRequest('GET', '/api/orders', {
+    cookie: `vanta_session=${token}`,
+  }), response)
+
+  assert.equal(response.statusCode, 200)
+  assert.equal(orderQuery.get('user_id'), `eq.${userRow.id}`)
+  assert.equal(orderQuery.get('select'), 'id,items,subtotal,created_at')
+  assert.equal(orderQuery.get('order'), 'created_at.asc,id.asc')
+  assert.deepEqual(JSON.parse(response.body).orders, [{
+    id: 12,
+    items: orderRow.items,
+    subtotal: 88,
+    createdAt: orderRow.created_at,
+  }])
+})
+
 test('uploads a 3 MB avatar to private storage and rejects a larger image', async () => {
   const token = createSessionToken()
   let uploadedBytes = 0

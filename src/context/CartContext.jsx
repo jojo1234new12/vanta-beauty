@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useCallback, useMemo } from 'react'
+import { getProductPrice } from '../data/products'
 
 const CartContext = createContext(null)
 
@@ -21,7 +22,7 @@ export function CartProvider({ children }) {
           key,
           id: product.id,
           name: product.name,
-          price: product.price,
+          price: getProductPrice(product, option),
           image: product.image,
           optionLabel: product.optionLabel,
           option,

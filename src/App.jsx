@@ -41,7 +41,7 @@ export default function App() {
             </>
           )}
         </main>
-        <Footer />
+        {!isProfilePage && <Footer />}
         <CartDrawer />
         <LipstickCursor />
       </div>
