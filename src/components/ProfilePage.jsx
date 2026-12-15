@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 const MAX_AVATAR_BYTES = 3 * 1024 * 1024
+const PROFILE_CHECK_TIMEOUT_MS = 8000
 const orderDateFormatter = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit',
   month: 'short',
@@ -50,7 +51,10 @@ export default function ProfilePage() {
 
   useEffect(() => {
     let active = true
-    fetch('/api/auth/me')
+    const controller = new AbortController()
+    const timeoutId = window.setTimeout(() => controller.abort(), PROFILE_CHECK_TIMEOUT_MS)
+
+    fetch('/api/auth/me', { signal: controller.signal })
       .then(async (response) => {
         if (response.status === 401) return null
         const data = await response.json()
@@ -60,15 +64,23 @@ export default function ProfilePage() {
       .then((profile) => {
         if (active) updateUser(profile)
       })
-      .catch(() => {
-        if (active) setNotice('Could not connect to the account server. Please try again.')
+      .catch((error) => {
+        if (!active) return
+        setNotice(
+          error?.name === 'AbortError'
+            ? 'The account server took too long to respond. Please refresh and try again.'
+            : 'Could not connect to the account server. Please try again.',
+        )
       })
       .finally(() => {
+        window.clearTimeout(timeoutId)
         if (active) setLoading(false)
       })
 
     return () => {
       active = false
+      window.clearTimeout(timeoutId)
+      controller.abort()
     }
   }, [])
 
