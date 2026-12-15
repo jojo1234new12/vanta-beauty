@@ -16,7 +16,6 @@ export default function ProfilePage() {
   const [mode, setMode] = useState('signin')
   const [notice, setNotice] = useState('')
   const [user, setUser] = useState(null)
-  const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [showWelcome, setShowWelcome] = useState(false)
   const [draftName, setDraftName] = useState('')
@@ -74,7 +73,6 @@ export default function ProfilePage() {
       })
       .finally(() => {
         window.clearTimeout(timeoutId)
-        if (active) setLoading(false)
       })
 
     return () => {
@@ -245,12 +243,7 @@ export default function ProfilePage() {
 
   return (
     <section className="profile-page flex h-[100dvh] items-center justify-center overflow-hidden px-4 pb-4 pt-16 md:px-8 md:pt-20">
-      {loading ? (
-        <div className="flex items-center gap-3 text-sm text-smoke" role="status">
-          <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#244C3B]/20 border-t-[#244C3B]" />
-          Loading your profile
-        </div>
-      ) : user ? (
+      {user ? (
         <div className="profile-layout w-full max-w-5xl">
           <header className="profile-page-heading mb-4 flex items-end justify-between gap-4">
             <div>
