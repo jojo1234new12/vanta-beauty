@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { CartProvider } from './context/CartContext'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
@@ -9,10 +10,68 @@ import LipstickCursor from './components/LipstickCursor'
 import BeautyCategoryPage from './components/BeautyCategoryPage'
 import ProfilePage from './components/ProfilePage'
 
+function getLocation() {
+  return {
+    pathname: window.location.pathname.replace(/\/+$/, '') || '/',
+    search: window.location.search,
+    hash: window.location.hash,
+  }
+}
+
 export default function App() {
-  const pathname = window.location.pathname.replace(/\/+$/, '') || '/'
+  const [location, setLocation] = useState(getLocation)
+  const pathname = location.pathname
   const category = pathname === '/skincare' ? 'skincare' : pathname === '/makeup' ? 'makeup' : null
   const isProfilePage = pathname === '/profile'
+
+  useEffect(() => {
+    const updateLocation = () => setLocation(getLocation())
+    const handleClick = (event) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) return
+
+      if (!(event.target instanceof Element)) return
+      const link = event.target.closest('a[href]')
+      if (!link || link.target === '_blank' || link.hasAttribute('download')) return
+
+      const destination = new URL(link.href)
+      if (destination.origin !== window.location.origin) return
+
+      event.preventDefault()
+      if (
+        destination.pathname === window.location.pathname &&
+        destination.search === window.location.search &&
+        destination.hash === window.location.hash
+      ) return
+
+      window.history.pushState({}, '', `${destination.pathname}${destination.search}${destination.hash}`)
+      updateLocation()
+    }
+
+    document.addEventListener('click', handleClick)
+    window.addEventListener('popstate', updateLocation)
+    return () => {
+      document.removeEventListener('click', handleClick)
+      window.removeEventListener('popstate', updateLocation)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (location.hash) {
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)))
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        return
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [location.pathname, location.hash])
 
   return (
     <CartProvider>
